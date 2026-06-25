@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+results/*.json
+results/*.csv
+results/*.audit.json
+results/SUMMARY.md
+!results/.gitkeep
+.promptfoo/
+.DS_Store

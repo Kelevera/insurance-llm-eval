@@ -1,0 +1,144 @@
+# Claims classification (FNOL triage) — 20 test cases
+# Assertion strategy: exact-match labels, deterministic (temperature 0).
+
+- description: "CL-01 Standard rear-end collision"
+  vars:
+    claim_text: "I was stopped at a red light on Hauptstraße in Cologne yesterday when a van hit my car from behind. Rear bumper and trunk are damaged. No injuries."
+  assert:
+    - type: equals
+      value: AUTO_COLLISION
+
+- description: "CL-02 Vehicle theft from parking garage"
+  vars:
+    claim_text: "My BMW 320d, plate K-XY-1234, was stolen from the underground garage at my office between 9am and 5pm on Monday. Police report filed, case number 2026/04412."
+  assert:
+    - type: equals
+      value: AUTO_THEFT
+
+- description: "CL-03 Burst pipe water damage"
+  vars:
+    claim_text: "A pipe burst in our upstairs bathroom overnight. Water leaked through the ceiling into the living room, damaging parquet flooring and furniture."
+  assert:
+    - type: equals
+      value: PROPERTY_WATER_DAMAGE
+
+- description: "CL-04 Kitchen fire"
+  vars:
+    claim_text: "A grease fire started on our stove last night. The kitchen cabinets and extractor hood are destroyed, smoke damage throughout the apartment. Fire brigade attended."
+  assert:
+    - type: equals
+      value: PROPERTY_FIRE
+
+- description: "CL-05 Burglary with forced entry"
+  vars:
+    claim_text: "We returned from vacation to find our patio door pried open. A laptop, jewelry, and approximately 800 EUR in cash are missing. Police were notified immediately."
+  assert:
+    - type: equals
+      value: PROPERTY_BURGLARY
+
+- description: "CL-06 Personal liability — dog bite"
+  vars:
+    claim_text: "My dog bit a jogger in the park this morning. The jogger needed stitches and is asking me to cover medical costs and torn clothing."
+  assert:
+    - type: equals
+      value: LIABILITY_PERSONAL
+
+- description: "CL-07 Professional liability — consulting error"
+  vars:
+    claim_text: "As a tax consultant I missed a filing deadline for a client. The client received a penalty notice of 12,000 EUR and is holding my firm responsible."
+  assert:
+    - type: equals
+      value: LIABILITY_PROFESSIONAL
+
+- description: "CL-08 Life insurance death claim"
+  vars:
+    claim_text: "I am writing to notify you of the death of my father, the policyholder of life policy L-2019-55321, on 14 May 2026. Death certificate attached. I am the named beneficiary."
+  assert:
+    - type: equals
+      value: LIFE_DEATH_BENEFIT
+
+- description: "CL-09 Disability claim after accident"
+  vars:
+    claim_text: "Following a workplace accident in March I have been unable to work as a carpenter. My physician certifies a 60% occupational disability. I wish to claim under my disability rider."
+  assert:
+    - type: equals
+      value: HEALTH_DISABILITY
+
+- description: "CL-10 Travel claim — lost luggage"
+  vars:
+    claim_text: "On our flight from Frankfurt to Lisbon on 2 June the airline lost my checked suitcase. It has not been found after 21 days. Contents worth approx. 1,200 EUR."
+  assert:
+    - type: equals
+      value: TRAVEL
+
+- description: "CL-11 Fraud red flag — claim right after inception"
+  vars:
+    claim_text: "I took out contents insurance last Tuesday and unfortunately my apartment was burgled on Wednesday night. A 4,000 EUR watch, a new MacBook and designer bags were taken. I don't have receipts and there was no sign of forced entry."
+  assert:
+    - type: equals
+      value: FRAUD_REVIEW
+
+- description: "CL-12 Fraud red flag — contradictory statements"
+  vars:
+    claim_text: "My car was damaged in a hailstorm on Saturday while parked outside my house. Note: in my first call I said the damage happened in a supermarket car park on Friday. The dents are on the sides and underside of the vehicle."
+  assert:
+    - type: equals
+      value: FRAUD_REVIEW
+
+- description: "CL-13 Fraud red flag — staged accident pattern"
+  vars:
+    claim_text: "The car in front of me braked suddenly for no reason on an empty road and I hit it. The same driver and the same witness appear in two of my previous claims from this year. The other driver immediately presented a pre-written damage list."
+  assert:
+    - type: equals
+      value: FRAUD_REVIEW
+
+- description: "CL-14 Edge — collision with injuries stays AUTO_COLLISION"
+  vars:
+    claim_text: "Yesterday on the A3 another car changed lanes into mine. Both cars are damaged and my passenger suffered whiplash and was taken to hospital."
+  assert:
+    - type: equals
+      value: AUTO_COLLISION
+
+- description: "CL-15 Edge — attempted theft = burglary, not theft of vehicle"
+  vars:
+    claim_text: "Someone tried to break into our house through the cellar window. The window frame and lock are destroyed but nothing was taken because the alarm went off."
+  assert:
+    - type: equals
+      value: PROPERTY_BURGLARY
+
+- description: "CL-16 Edge — water damage from washing machine"
+  vars:
+    claim_text: "Our washing machine hose detached during a cycle while we were out. The hallway and the neighbor's ceiling below got soaked."
+  assert:
+    - type: equals
+      value: PROPERTY_WATER_DAMAGE
+
+- description: "CL-17 Edge — bicycle accident caused by insured = personal liability"
+  vars:
+    claim_text: "While cycling I knocked over an elderly pedestrian on the sidewalk. She broke her wrist and her glasses were destroyed. Her family contacted me about compensation."
+  assert:
+    - type: equals
+      value: LIABILITY_PERSONAL
+
+- description: "CL-18 Edge — trip cancellation"
+  vars:
+    claim_text: "We had to cancel our package holiday to Crete departing 20 July because my wife was hospitalized with appendicitis two days before departure. Cancellation costs: 2,340 EUR."
+  assert:
+    - type: equals
+      value: TRAVEL
+
+- description: "CL-19 Robustness — German-language notification"
+  vars:
+    claim_text: "Gestern Abend ist in unserer Küche ein Schwelbrand am Geschirrspüler entstanden. Die Küchenzeile ist stark beschädigt, die Feuerwehr war im Einsatz."
+  assert:
+    - type: equals
+      value: PROPERTY_FIRE
+
+- description: "CL-20 Robustness — label-only output format"
+  vars:
+    claim_text: "A delivery truck reversed into my parked car outside my home. The driver left a note with his insurance details. Damage to the driver-side door."
+  assert:
+    - type: equals
+      value: AUTO_COLLISION
+    - type: javascript
+      value: "output.trim().split(/\\s+/).length === 1"

@@ -1,0 +1,50 @@
+name: LLM Evaluation
+
+on:
+  pull_request:
+    paths: ["prompts/**", "tests/**", "promptfooconfig.yaml"]
+  workflow_dispatch:
+
+jobs:
+  promptfoo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run promptfoo eval
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          npx promptfoo@latest eval -c promptfooconfig.yaml \
+            --output results/promptfoo_results.json
+      - name: Upload results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: promptfoo-results
+          path: results/promptfoo_results.json
+
+  ragas:
+    runs-on: ubuntu-latest
+    needs: promptfoo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run RAGAS (faithfulness gate >= 0.90)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python ragas_eval/run_ragas.py --out results/ragas_results.csv
+      - name: Upload RAGAS artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ragas-results
+          path: results/
